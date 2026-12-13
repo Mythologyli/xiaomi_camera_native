@@ -243,8 +243,9 @@ class XiaomiCloud:
         result, _ = await self._login_request(
             "POST", ACCOUNT + "/pass/serviceLoginAuth2", form=form, cookies=cookies
         )
-        if result.get("captchaURL"):
-            await self._captcha(str(result["captchaURL"]))
+        captcha_url = result.get("captchaURL") or result.get("captchaUrl")
+        if captcha_url:
+            await self._captcha(str(captcha_url))
         if result.get("notificationUrl"):
             await self._start_verification(str(result["notificationUrl"]))
         self._take_login_fields(result)
@@ -335,8 +336,9 @@ class XiaomiCloud:
             form={"_json": "true", "icode": self._auth.get("captcha_code", ""), "retry": "0"},
             cookies=cookies,
         )
-        if result.get("captchaURL"):
-            await self._captcha(str(result["captchaURL"]))
+        captcha_url = result.get("captchaURL") or result.get("captchaUrl")
+        if captcha_url:
+            await self._captcha(str(captcha_url))
         if result.get("code") != 0:
             raise AuthenticationError("Xiaomi could not send a verification code")
         self._auth.pop("captcha_code", None)
