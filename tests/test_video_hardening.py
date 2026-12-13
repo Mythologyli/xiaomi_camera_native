@@ -91,8 +91,10 @@ class VideoHardeningTests(unittest.IsolatedAsyncioTestCase):
         response = SimpleNamespace(prepare=AsyncMock(), write=stall)
         http = SimpleNamespace(StreamResponse=lambda **kwargs: response)
         loop = SimpleNamespace(wait_for=asyncio.wait_for, timeout=lambda seconds: asyncio.timeout(.01))
-        server = isolated_code("protocol/session.py", "LoopbackServer", ("_stream",),
-                               {"web": http, "secrets": secrets, "asyncio": loop})()
+        server = isolated_code(
+            "protocol/session.py", "LoopbackServer", ("_stream", "async_stream"),
+            {"web": http, "secrets": secrets, "asyncio": loop},
+        )()
         server._token = "private"
         server.sessions = {"cam": SimpleNamespace(subscribe=subscribe)}
         request = SimpleNamespace(match_info={"token": "private", "did": "cam"}, transport=Mock())

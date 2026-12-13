@@ -228,6 +228,30 @@ Xiaomi's cloud supplies authentication and per-connection credentials. The integ
 
 The video is packaged as MPEG-TS, optionally converted to H.264, and served to Home Assistant through an in-process endpoint bound to **127.0.0.1**. Home Assistant's built-in `stream` integration handles HLS playback.
 
+### Record with Frigate or FFmpeg
+
+Use `http://HOME_ASSISTANT:8123/api/xiaomi_camera_native/stream/camera.ENTITY_ID.ts` as the MPEG-TS input. Replace `camera.ENTITY_ID` with the full Home Assistant camera entity ID. The URL stays the same across restarts and changes if you rename the entity. It uses the camera's configured video output and shares its existing video connection.
+
+Send an `Authorization: Bearer <token>` header with a Home Assistant long-lived access token for a user with read access to the camera. Keep the token in your recorder's private configuration.
+
+```yaml
+cameras:
+  xiaomi_camera:
+    ffmpeg:
+      inputs:
+        - path: http://HOME_ASSISTANT:8123/api/xiaomi_camera_native/stream/camera.ENTITY_ID.ts
+          input_args:
+            - -headers
+            - "Authorization: Bearer YOUR_HOME_ASSISTANT_TOKEN"
+          roles: [record]
+    detect:
+      enabled: false
+    record:
+      enabled: true
+```
+
+For FFmpeg, pass the same header with `-headers` before the input URL.
+
 Viewers and snapshots share the camera session. The connection closes after the configured idle timeout when there are no consumers. A live dashboard card, a preloaded stream or another playback client can keep it active.
 
 CS2 starts on camera UDP port **32108**, then uses the negotiated UDP or TCP port. TUTK starts on camera UDP port **32761** and uses the peer selected during the handshake.

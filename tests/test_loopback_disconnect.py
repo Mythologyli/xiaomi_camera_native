@@ -22,7 +22,7 @@ class LoopbackDisconnectTests(unittest.IsolatedAsyncioTestCase):
         self.viewers = asyncio.Queue()
         server_type = isolated_code(
             "protocol/session.py", "LoopbackServer",
-            ("__init__", "start", "source", "_stream", "close"),
+            ("__init__", "start", "source", "_stream", "async_stream", "close"),
             {"web": web, "secrets": secrets, "asyncio": asyncio},
         )
         session = SimpleNamespace(subscribe=self.subscribe, close=AsyncMock(), last_error=None)

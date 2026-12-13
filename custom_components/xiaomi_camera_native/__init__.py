@@ -49,6 +49,14 @@ class RuntimeData:
     detection: list[DetectionCoordinator]
 
 
+async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
+    """Register the stream route once for all Xiaomi Camera Native entries."""
+    from .http import XiaomiCameraStreamView
+
+    hass.http.register_view(XiaomiCameraStreamView)
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Xiaomi account cookies must never mix with another integration/account.
     http = async_create_clientsession(hass, cookie_jar=DummyCookieJar())

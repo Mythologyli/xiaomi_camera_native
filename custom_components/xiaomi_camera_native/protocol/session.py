@@ -806,7 +806,11 @@ class LoopbackServer:
         token = request.match_info["token"]
         if not token.isascii() or not secrets.compare_digest(token, self._token):
             raise web.HTTPNotFound()
-        session = self.sessions.get(request.match_info["did"])
+        return await self.async_stream(request, request.match_info["did"])
+
+    async def async_stream(self, request: web.Request, did: str) -> web.StreamResponse:
+        """Serve a camera stream after the caller has authorized access."""
+        session = self.sessions.get(did)
         if session is None:
             raise web.HTTPNotFound()
         async with session.subscribe() as queue:
